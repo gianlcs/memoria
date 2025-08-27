@@ -1,0 +1,174 @@
+#include <iostream>
+#include <cstdlib>
+#include <ctime>
+#include <unistd.h>
+using namespace std;
+
+    int main() {
+
+    int matrizPrincipal[4][4];
+    int numeros[16];
+    int contador[10] = {0};
+    int i, j, num;
+
+    srand(time(0));
+
+    for (i = 0; i < 9; i++) {
+        numeros[i] = i + 1;
+        contador[i+1] = 1;
+    }
+
+    for (i = 9; i < 16; i++) {
+        do {
+            num = (rand() % 9) + 1;
+        } while (contador[num] >= 2);
+        numeros[i] = num;
+        contador[num]++;
+    }
+
+    for (i = 15; i > 0; i--) {
+        j = rand() % (i + 1);
+        int aleatorio = numeros[i];
+        numeros[i] = numeros[j];
+        numeros[j] = aleatorio;
+    }
+
+    int nfun = 0;
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 4; j++) {
+            matrizPrincipal[i][j] = numeros[nfun++];
+            
+        }
+    }
+
+    int matrizGabarito[4][4];
+    int matrizJogavel[4][4] = {0};
+    int paresEncontrados = 0;
+    int jogadasRestantes = 24;
+    int opcao;
+
+    cout << "Escolha a operacao para gerar a matriz gabarito:\n";
+    cout << "1 - Sem modificacao\n";
+    cout << "2 - Transposta\n";
+    cout << "3 - Invertida por linha\n";
+    cout << "4 - Invertida por coluna\n";
+    cin >> opcao;
+
+    switch(opcao) {
+        case 1:
+            for(int i = 0; i < 4; i++) {
+                for(int j = 0; j < 4; j++) {
+                    matrizGabarito[i][j] = matrizPrincipal[i][j];
+                }
+            }
+            break;
+
+        case 2:
+            for(int i = 0; i < 4; i++) {
+                for(int j = 0; j < 4; j++) {
+                    matrizGabarito[j][i] = matrizPrincipal[i][j];
+                }
+            }
+            break;
+
+        case 3:
+            for(int i = 0; i < 4; i++) {
+                for(int j = 0; j < 4; j++) {
+                    matrizGabarito[3-i][j] = matrizPrincipal[i][j];
+                }
+            }
+            break;
+
+        case 4:
+            for(int i = 0; i < 4; i++) {
+                for(int j = 0; j < 4; j++) {
+                    matrizGabarito[i][3-j] = matrizPrincipal[i][j];
+                }
+            }
+            break;
+
+        default:
+            cout << "Opcao invalida, usando matriz sem modificacao.\n";
+            for(int i = 0; i < 4; i++) {
+                for(int j = 0; j < 4; j++) {
+                    matrizGabarito[i][j] = matrizPrincipal[i][j];
+                }
+            }
+    }
+
+    int linha1, coluna1, linha2, coluna2;
+
+    while(paresEncontrados < 8 && jogadasRestantes > 0) {
+         system("clear");
+
+        cout << "Jogadas restantes: " << jogadasRestantes << "\n";
+        cout << "Pares encontrados: " << paresEncontrados << "/8\n\n";
+        for(int i = 0; i < 4; i++) {
+            for(int j = 0; j < 4; j++) {
+                if(matrizJogavel[i][j] == 1) {
+                    cout << matrizGabarito[i][j] << " ";
+                } else {
+                    cout << "# ";
+                }
+            }
+            cout << "\n";
+        }
+
+        cout << "\nPrimeira carta (linha e coluna, 0~3): ";
+        cin >> linha1 >> coluna1;
+
+        if(linha1 < 0 || linha1 > 3 || coluna1 < 0 || coluna1 > 3 || matrizJogavel[linha1][coluna1] == 1) {
+            cout << "Jogada invalida, tente novamente.\n";
+             sleep(3);
+            continue;
+        }
+
+        cout << "Segunda carta (linha e coluna, 0~3): ";
+        cin >> linha2 >> coluna2;
+
+        if(linha2 < 0 || linha2 > 3 || coluna2 < 0 || coluna2 > 3 || matrizJogavel[linha2][coluna2] == 1 || 
+           (linha1 == linha2 && coluna1 == coluna2)) {
+            cout << "Jogada invalida, tente novamente.\n";
+             sleep(3);
+            continue;
+        }
+
+        matrizJogavel[linha1][coluna1] = 1;
+        matrizJogavel[linha2][coluna2] = 1;
+
+        system("clear");
+        for(int i = 0; i < 4; i++) {
+            for(int j = 0; j < 4; j++) {
+                if((i == linha1 && j == coluna1) || (i == linha2 && j == coluna2) || matrizJogavel[i][j] == 1) {
+                    cout << matrizGabarito[i][j] << " ";
+                } else {
+                    cout << "# ";
+                }
+            }
+            cout << "\n";
+        }
+
+        if(matrizGabarito[linha1][coluna1] == matrizGabarito[linha2][coluna2]) {
+            cout << "\nBOA! Par encontrado.\n";
+            paresEncontrados++;
+        } else {
+            cout << "\nMELHORE. \n";
+            matrizJogavel[linha1][coluna1] = 0;
+            matrizJogavel[linha2][coluna2] = 0;
+        }
+
+        jogadasRestantes--;
+         sleep(3);
+    }
+
+    system("clear");
+    if(paresEncontrados == 8) {
+        cout << "Não fez mais que a obrigação, fim!\n";
+    } else {
+        cout << "Ja era esperado, voce perdeu.\n";
+    }
+    cout << "Pares encontrados: " << paresEncontrados << "8\n";
+    cout << "Jogadas restantes: " << jogadasRestantes << "\n";
+
+    return 0;
+}
